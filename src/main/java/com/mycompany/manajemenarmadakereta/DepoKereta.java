@@ -6,17 +6,23 @@ package com.mycompany.manajemenarmadakereta;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.util.Scanner;
 
 /**
  *
  * @author masdika
  */
 
-
 public class DepoKereta {
     private String namaDepo;
-    private RuangKontrol ruangKontrolUtama; 
-    private ArrayList<Kereta> daftarArmada; 
+    private RuangKontrol ruangKontrolUtama;
+    private ArrayList<Kereta> daftarArmada;
     private HashMap<String, Masinis> dataMasinis;
 
     public DepoKereta(String namaDepo) {
@@ -97,5 +103,55 @@ public class DepoKereta {
 
     public int getJumlahArmada() {
         return daftarArmada.size();
+    }
+
+    public void simpanDataKeFile() {
+        try {
+            FileOutputStream fileKeluar = new FileOutputStream("data_depo.dat");
+            ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
+            mesinPembeku.writeObject(this.daftarArmada);
+            mesinPembeku.writeObject(this.dataMasinis);
+            mesinPembeku.close();
+            System.out.println("-> [SYSTEM LOG] Seluruh data berhasil disimpan (Serialization) ke data_depo.dat!");
+        } catch (Exception e) {
+            System.out.println("-> [SYSTEM ERROR] Gagal menyimpan data: " + e.getMessage());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public void muatDataDariFile() {
+        try {
+            File cekFile = new File("data_depo.dat");
+            if (!cekFile.exists()) {
+                return;
+            }
+            FileInputStream fileMasuk = new FileInputStream(cekFile);
+            ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
+            this.daftarArmada = (ArrayList<Kereta>) mesinPembangkit.readObject();
+            this.dataMasinis = (HashMap<String, Masinis>) mesinPembangkit.readObject();
+            Kereta.totalKeretaBerhasilDibuat = this.daftarArmada.size();
+            mesinPembangkit.close();
+            System.out.println("-> [SYSTEM LOG] Data sistem berhasil dimuat ulang (Deserialization) dari penyimpanan.");
+        } catch (Exception e) {
+            System.out.println("-> [SYSTEM ERROR] Gagal memuat data: " + e.getMessage());
+        }
+    }
+
+    public void bacaLogPenugasan() {
+        System.out.println("\n--- Riwayat Log Penugasan Masinis ---");
+        try {
+            File fileLog = new File("log_penugasan.txt");
+            if (!fileLog.exists()) {
+                System.out.println("Belum ada log penugasan tercatat.");
+                return;
+            }
+            Scanner mesinBaca = new Scanner(fileLog);
+            while (mesinBaca.hasNextLine()) {
+                System.out.println(mesinBaca.nextLine());
+            }
+            mesinBaca.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Gagal membuka file log.");
+        }
     }
 }

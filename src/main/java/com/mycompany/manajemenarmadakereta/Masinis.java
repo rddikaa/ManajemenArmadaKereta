@@ -4,12 +4,15 @@
  */
 package com.mycompany.manajemenarmadakereta;
 
+import java.io.Serializable;
 /**
  *
  * @author masdika
  */
 
-public class Masinis {
+
+public class Masinis implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String nip;
     private String nama;
 
