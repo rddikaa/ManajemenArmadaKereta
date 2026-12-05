@@ -4,164 +4,392 @@
 
 package com.mycompany.manajemenarmadakereta;
 
-import java.util.InputMismatchException;
-import java.util.Scanner;
+
+
+import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 /**
  *
  * @author masdika
  */
 
-public class ManajemenArmadaKereta {
 
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+public class ManajemenArmadaKereta extends Application {
 
-        DepoKereta depoUtama = new DepoKereta("Depo Utama Regional Lampung");
+    private DepoKereta depoUtama;
+    private Stage primaryStage;
+    private Scene sceneLogin;
+    private Scene sceneDashboard;
+
+    private Label lblPetugasAktif;
+    private Label lblStatistik;
+    private Label lblStatusBar;
+    private TextArea taDaftarArmada;
+    private TextField tfCari;
+
+    @Override
+    public void start(Stage stage) {
+        this.primaryStage = stage;
+
+        depoUtama = new DepoKereta("Depo Utama Regional Lampung");
         depoUtama.bukaDepo();
         depoUtama.muatDataDariFile();
 
-        boolean isRunning = true;
+        sceneLogin = buatSceneLogin();
+        sceneDashboard = buatSceneDashboard();
 
-        System.out.println("==================================================");
-        System.out.println("          SISTEM MANAJEMEN ARMADA KERETA          ");
-        System.out.println("==================================================");
+        primaryStage.setTitle("Smart Armada - Login Petugas");
+        primaryStage.setScene(sceneLogin);
+        primaryStage.setResizable(false);
+        primaryStage.setMinWidth(420);
+        primaryStage.setMinHeight(320);
+        primaryStage.centerOnScreen();
 
-        while (isRunning) {
-            try {
-                System.out.println("\nMenu Utama:");
-                System.out.println("1. Tambah Armada Kereta");
-                System.out.println("2. Lihat Daftar Armada");
-                System.out.println("3. Cari Kereta (Demo Custom Exception)");
-                System.out.println("4. Manajemen Masinis");
-                System.out.println("5. Simulasi Penugasan Masinis (Demo Association & Log)");
-                System.out.println("6. Baca File Log Penugasan (Demo File I/O Teks)");
-                System.out.println("7. Simpan & Keluar (Demo Serialization)");
-                System.out.print("Pilih Menu: 1-7: ");
+        primaryStage.setOnCloseRequest(event -> {
+            depoUtama.simpanDataKeFile();
+            System.out.println("Aplikasi ditutup. Data otomatis tersimpan.");
+        });
 
-                int pilihan = scanner.nextInt();
-                scanner.nextLine();
+        primaryStage.show();
+    }
 
-                switch (pilihan) {
-                    case 1 -> {
-                        System.out.println("\n-- Pilih Jenis Armada Kereta --");
-                        System.out.println("1. Kereta Listrik (KRL)");
-                        System.out.println("2. Kereta Diesel");
-                        System.out.println("3. Kereta Cepat");
-                        System.out.print("Pilihan (1-3): ");
-                        int jenis = scanner.nextInt();
-                        scanner.nextLine();
+    private Scene buatSceneLogin() {
+        VBox rootLogin = new VBox(15);
+        rootLogin.setPadding(new Insets(25));
+        rootLogin.setAlignment(Pos.CENTER);
+        rootLogin.setStyle("-fx-background-color: #f4f6f9;");
 
-                        System.out.print("Masukkan Kode Kereta: ");
-                        String kode = scanner.nextLine();
-                        System.out.print("Masukkan Nama Kereta: ");
-                        String nama = scanner.nextLine();
-                        System.out.print("Masukkan Tahun Operasi: ");
-                        int tahun = scanner.nextInt();
-                        scanner.nextLine();
+        Label lblJudul = new Label("SISTEM MANAJEMEN ARMADA KERETA");
+        lblJudul.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
 
-                        if (jenis == 1) {
-                            System.out.print("Masukkan Jumlah Rangkaian: ");
-                            depoUtama.tambahArmada(new KeretaListrik(kode, nama, tahun, scanner.nextInt()));
-                        } else if (jenis == 2) {
-                            System.out.print("Masukkan Kapasitas Bahan Bakar (Liter): ");
-                            depoUtama.tambahArmada(new KeretaDiesel(kode, nama, tahun, scanner.nextInt()));
-                        } else if (jenis == 3) {
-                            System.out.print("Masukkan Kecepatan Maksimal (km/jam): ");
-                            depoUtama.tambahArmada(new KeretaCepat(kode, nama, tahun, scanner.nextInt()));
-                        }
-                        scanner.nextLine();
-                    }
-                    case 2 -> {
-                        System.out.println("\n--- Daftar Armada Kereta di Depo ---");
-                        depoUtama.lihatSemuaArmada();
-                        System.out.println(" Total Seluruh Objek Kereta Terbuat: " + Kereta.totalKeretaBerhasilDibuat);
-                        System.out.print("Tekan Enter untuk melanjutkan...");
-                        scanner.nextLine();
-                    }
-                    case 3 -> {
-                        System.out.println("\n-- Fitur Cari Kereta --");
-                        System.out.print("Masukkan Kode Kereta: ");
-                        String kataKunci = scanner.nextLine();
-                        try {
-                            depoUtama.cariKereta(kataKunci);
-                        } catch (KeretaTidakDitemukanException e) {
-                            System.out.println("Peringatan: " + e.getMessage());
-                        }
-                        System.out.print("Tekan Enter untuk melanjutkan...");
-                        scanner.nextLine();
-                    }
-                    case 4 -> {
-                        System.out.println("\n-- Kelola Masinis --");
-                        System.out.println("1. Tambah Masinis");
-                        System.out.println("2. Cari Masinis");
-                        System.out.println("3. Lihat Semua");
-                        System.out.print("Pilih: ");
-                        int menuM = scanner.nextInt();
-                        scanner.nextLine();
+        Label lblSubjudul = new Label("Login petugas depo (admin / 1234)");
+        lblSubjudul.setStyle("-fx-font-size: 12px; -fx-text-fill: #555555;");
 
-                        if (menuM == 1) {
-                            System.out.print("Masukkan NIP: ");
-                            String nip = scanner.nextLine();
-                            System.out.print("Masukkan Nama: ");
-                            String nama = scanner.nextLine();
-                            depoUtama.tambahMasinis(new Masinis(nip, nama));
-                        } else if (menuM == 2) {
-                            System.out.print("NIP yg dicari: ");
-                            depoUtama.cariMasinis(scanner.nextLine());
-                        } else if (menuM == 3) {
-                            depoUtama.lihatSemuaMasinis();
-                        }
-                        System.out.print("Tekan Enter untuk melanjutkan...");
-                        scanner.nextLine();
-                    }
-                    case 5 -> {
-                        System.out.println("\n-- Simulasi Penugasan Masinis (Association) --");
-                        System.out.print("Masukkan NIP Masinis Petugas: ");
-                        String inputNip = scanner.nextLine();
-                        Masinis petugas = depoUtama.getMasinis(inputNip);
+        GridPane gridForm = new GridPane();
+        gridForm.setHgap(10);
+        gridForm.setVgap(10);
+        gridForm.setAlignment(Pos.CENTER);
 
-                        if (petugas == null) {
-                            System.out.println("Gagal: Masinis belum terdaftar!");
-                        } else if (depoUtama.getJumlahArmada() == 0) {
-                            System.out.println("Gagal: Belum ada armada kereta di depo.");
-                        } else {
-                            depoUtama.lihatSemuaArmada();
-                            System.out.print("Pilih Nomor Armada yang ditugaskan: ");
-                            int noArmada = scanner.nextInt() - 1;
-                            scanner.nextLine();
+        Label lblUser = new Label("Username:");
+        TextField tfUsername = new TextField();
+        tfUsername.setPromptText("Masukkan username...");
+        tfUsername.setPrefWidth(210);
 
-                            if (noArmada >= 0 && noArmada < depoUtama.getJumlahArmada()) {
-                                Kereta itemTugas = depoUtama.getKeretaInt(noArmada);
-                                PenugasanMasinis.prosesTugas(petugas, itemTugas);
-                            } else {
-                                System.out.println("Nomor armada tidak valid!");
-                            }
-                        }
-                        System.out.print("Tekan Enter untuk melanjutkan...");
-                        scanner.nextLine();
-                    }
-                    case 6 -> {
-                        depoUtama.bacaLogPenugasan();
-                        System.out.print("Tekan Enter untuk melanjutkan...");
-                        scanner.nextLine();
-                    }
-                    case 7 -> {
-                        System.out.println("Menyimpan sesi data ke penyimpanan...");
-                        // DEMO SERIALIZATION: Membekukan seluruh data memori ke file sebelum keluar
-                        depoUtama.simpanDataKeFile();
-                        System.out.println("Terima kasih telah menggunakan Sistem Manajemen Armada Kereta!");
-                        isRunning = false;
-                    }
-                    default -> System.out.println("Pilihan tidak valid.");
-                }
-            } catch (InputMismatchException e) {
-                System.out.println("\n[ERROR INPUT] Format salah: Anda wajib memasukkan angka!");
-                scanner.nextLine();
-            } catch (Exception e) {
-                System.out.println("\n[SYSTEM ERROR] Terjadi kesalahan: " + e.getMessage());
+        Label lblPass = new Label("Password:");
+        PasswordField pfPassword = new PasswordField();
+        pfPassword.setPromptText("Masukkan password...");
+        pfPassword.setPrefWidth(210);
+
+        gridForm.add(lblUser, 0, 0);
+        gridForm.add(tfUsername, 1, 0);
+        gridForm.add(lblPass, 0, 1);
+        gridForm.add(pfPassword, 1, 1);
+
+        Label lblInfoLogin = new Label("Tips: Tekan Enter untuk masuk, atau ESC untuk reset form.");
+        lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #666666;");
+
+        Button btnLogin = new Button("Masuk");
+        btnLogin.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;");
+        btnLogin.setPrefWidth(100);
+
+        Button btnReset = new Button("Reset");
+        btnReset.setStyle("-fx-background-color: #e2e8f0; -fx-text-fill: #1e293b;");
+        btnReset.setPrefWidth(100);
+
+        HBox boxTombol = new HBox(10, btnLogin, btnReset);
+        boxTombol.setAlignment(Pos.CENTER);
+
+        rootLogin.getChildren().addAll(lblJudul, lblSubjudul, gridForm, boxTombol, lblInfoLogin);
+        Scene scene = new Scene(rootLogin, 440, 310);
+
+        Runnable aksiLogin = () -> {
+            String user = tfUsername.getText().trim();
+            String pass = pfPassword.getText();
+            if (user.equalsIgnoreCase("admin") && pass.equals("1234")) {
+                lblPetugasAktif.setText("Petugas: " + user);
+                perbaruiTampilanArmada();
+                lblStatusBar.setText("Berhasil login sebagai " + user + ".");
+                primaryStage.setTitle("Smart Armada - Dashboard Utama");
+                primaryStage.setScene(sceneDashboard);
+                primaryStage.setResizable(true);
+                primaryStage.setMinWidth(840);
+                primaryStage.setMinHeight(540);
+                primaryStage.centerOnScreen();
+                tfUsername.clear();
+                pfPassword.clear();
+                lblInfoLogin.setText("Tips: Tekan Enter untuk masuk, atau ESC untuk reset form.");
+                lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #666666;");
+            } else {
+                lblInfoLogin.setText("Login gagal! Gunakan username 'admin' dan password '1234'.");
+                lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #dc2626;");
             }
-        }
-        scanner.close();
+        };
+
+        btnLogin.setOnAction(event -> aksiLogin.run());
+        pfPassword.setOnAction(event -> aksiLogin.run());
+        btnReset.setOnAction(event -> {
+            tfUsername.clear();
+            pfPassword.clear();
+            lblInfoLogin.setText("Form login telah dibersihkan.");
+            lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #666666;");
+        });
+
+        btnLogin.setOnMouseEntered(event ->
+                btnLogin.setStyle("-fx-background-color: #1d4ed8; -fx-text-fill: white; -fx-font-weight: bold;"));
+        btnLogin.setOnMouseExited(event ->
+                btnLogin.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"));
+
+        scene.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                tfUsername.clear();
+                pfPassword.clear();
+                lblInfoLogin.setText("Shortcut [ESC] ditekan: Form direset.");
+                lblInfoLogin.setStyle("-fx-font-size: 11px; -fx-text-fill: #0284c7;");
+            }
+        });
+
+        return scene;
+    }
+
+    private Scene buatSceneDashboard() {
+        BorderPane rootDashboard = new BorderPane();
+
+        HBox navbar = new HBox(15);
+        navbar.setPadding(new Insets(12, 20, 12, 20));
+        navbar.setAlignment(Pos.CENTER_LEFT);
+        navbar.setStyle("-fx-background-color: #1f3a5f;");
+
+        Label lblAppTitle = new Label("SISTEM MANAJEMEN ARMADA KERETA");
+        lblAppTitle.setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        lblPetugasAktif = new Label("Petugas: -");
+        lblPetugasAktif.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 13px;");
+
+        Button btnLogout = new Button("Logout");
+        btnLogout.setStyle("-fx-background-color: #ef4444; -fx-text-fill: white; -fx-font-weight: bold;");
+
+        navbar.getChildren().addAll(lblAppTitle, spacer, lblPetugasAktif, btnLogout);
+        rootDashboard.setTop(navbar);
+
+        VBox sidebar = new VBox(12);
+        sidebar.setPadding(new Insets(15));
+        sidebar.setPrefWidth(220);
+        sidebar.setStyle("-fx-background-color: #e9eef5; -fx-border-color: #cbd5e1; -fx-border-width: 0 1 0 0;");
+
+        Label lblMenu = new Label("PANEL KONTROL");
+        lblMenu.setStyle("-fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
+
+        lblStatistik = new Label();
+        lblStatistik.setStyle("-fx-font-size: 12px; -fx-text-fill: #334155;");
+
+        Button btnSimpanFile = new Button("Simpan Data (.dat)");
+        btnSimpanFile.setMaxWidth(Double.MAX_VALUE);
+
+        Button btnRefresh = new Button("Muat Ulang Daftar");
+        btnRefresh.setMaxWidth(Double.MAX_VALUE);
+
+        Label lblHintMouse = new Label("Tip: Klik ganda area daftar armada untuk refresh cepat.");
+        lblHintMouse.setWrapText(true);
+        lblHintMouse.setStyle("-fx-font-size: 11px; -fx-text-fill: #64748b;");
+
+        sidebar.getChildren().addAll(lblMenu, lblStatistik, btnSimpanFile, btnRefresh, lblHintMouse);
+        rootDashboard.setLeft(sidebar);
+
+        VBox kontenUtama = new VBox(12);
+        kontenUtama.setPadding(new Insets(15));
+
+        Label lblFormHeader = new Label("Tambah Armada Kereta Baru");
+        lblFormHeader.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
+
+        GridPane gridArmada = new GridPane();
+        gridArmada.setHgap(10);
+        gridArmada.setVgap(8);
+
+        ComboBox<String> cbJenis = new ComboBox<>();
+        cbJenis.getItems().addAll("Kereta Listrik", "Kereta Diesel", "Kereta Cepat");
+        cbJenis.setValue("Kereta Listrik");
+        cbJenis.setPrefWidth(220);
+
+        TextField tfKode = new TextField();
+        tfKode.setPromptText("Contoh: KRL-01");
+        tfKode.setPrefWidth(220);
+
+        TextField tfNama = new TextField();
+        tfNama.setPromptText("Contoh: Rajabasa Express");
+
+        TextField tfTahun = new TextField();
+        tfTahun.setPromptText("Contoh: 2024");
+
+        Label lblKhusus = new Label("Jumlah Rangkaian:");
+        TextField tfKhusus = new TextField();
+        tfKhusus.setPromptText("Contoh: 8");
+
+        Button btnTambah = new Button("Tambah Armada");
+        btnTambah.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;");
+
+        gridArmada.add(new Label("Jenis Armada:"), 0, 0);
+        gridArmada.add(cbJenis, 1, 0);
+        gridArmada.add(new Label("Kode Kereta:"), 0, 1);
+        gridArmada.add(tfKode, 1, 1);
+        gridArmada.add(new Label("Nama Kereta:"), 0, 2);
+        gridArmada.add(tfNama, 1, 2);
+        gridArmada.add(new Label("Tahun Operasi:"), 0, 3);
+        gridArmada.add(tfTahun, 1, 3);
+        gridArmada.add(lblKhusus, 0, 4);
+        gridArmada.add(tfKhusus, 1, 4);
+        gridArmada.add(btnTambah, 1, 5);
+
+        HBox barCari = new HBox(10);
+        barCari.setAlignment(Pos.CENTER_LEFT);
+        tfCari = new TextField();
+        tfCari.setPromptText("Ketik kode atau nama kereta untuk Live Search...");
+        HBox.setHgrow(tfCari, Priority.ALWAYS);
+        barCari.getChildren().addAll(new Label("Cari Armada:"), tfCari);
+
+        taDaftarArmada = new TextArea();
+        taDaftarArmada.setEditable(false);
+        taDaftarArmada.setPrefRowCount(8);
+        taDaftarArmada.setStyle("-fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+        VBox.setVgrow(taDaftarArmada, Priority.ALWAYS);
+
+        kontenUtama.getChildren().addAll(lblFormHeader, gridArmada, barCari, taDaftarArmada);
+        rootDashboard.setCenter(kontenUtama);
+
+        HBox statusBar = new HBox();
+        statusBar.setPadding(new Insets(8, 15, 8, 15));
+        statusBar.setStyle("-fx-background-color: #f1f5f9; -fx-border-color: #cbd5e1; -fx-border-width: 1 0 0 0;");
+        lblStatusBar = new Label("Siap digunakan.");
+        lblStatusBar.setStyle("-fx-font-size: 12px; -fx-text-fill: #334155;");
+        statusBar.getChildren().add(lblStatusBar);
+        rootDashboard.setBottom(statusBar);
+
+        cbJenis.setOnAction(event -> {
+            String jenis = cbJenis.getValue();
+            if ("Kereta Listrik".equals(jenis)) {
+                lblKhusus.setText("Jumlah Rangkaian:");
+                tfKhusus.setPromptText("Contoh: 8");
+            } else if ("Kereta Diesel".equals(jenis)) {
+                lblKhusus.setText("Kapasitas BBM (Liter):");
+                tfKhusus.setPromptText("Contoh: 2500");
+            } else {
+                lblKhusus.setText("Kecepatan Maks (km/jam):");
+                tfKhusus.setPromptText("Contoh: 350");
+            }
+        });
+
+        btnTambah.setOnAction(event -> {
+            try {
+                String jenis = cbJenis.getValue();
+                String kode = tfKode.getText().trim();
+                String nama = tfNama.getText().trim();
+                int tahun = Integer.parseInt(tfTahun.getText().trim());
+
+                if (kode.isEmpty() || nama.isEmpty() || tfKhusus.getText().trim().isEmpty()) {
+                    lblStatusBar.setText("Gagal: Semua kolom wajib diisi!");
+                    return;
+                }
+
+                if ("Kereta Listrik".equals(jenis)) {
+                    int rangkaian = Integer.parseInt(tfKhusus.getText().trim());
+                    depoUtama.tambahArmada(new KeretaListrik(kode, nama, tahun, rangkaian));
+                } else if ("Kereta Diesel".equals(jenis)) {
+                    int bbm = Integer.parseInt(tfKhusus.getText().trim());
+                    depoUtama.tambahArmada(new KeretaDiesel(kode, nama, tahun, bbm));
+                } else {
+                    int kecepatan = Integer.parseInt(tfKhusus.getText().trim());
+                    depoUtama.tambahArmada(new KeretaCepat(kode, nama, tahun, kecepatan));
+                }
+
+                tfKode.clear();
+                tfNama.clear();
+                tfTahun.clear();
+                tfKhusus.clear();
+                perbaruiTampilanArmada();
+                lblStatusBar.setText("Sukses: Armada \"" + nama + "\" berhasil ditambahkan.");
+            } catch (NumberFormatException e) {
+                lblStatusBar.setText("Error: Tahun, rangkaian, BBM, atau kecepatan harus berupa angka!");
+            } catch (Exception e) {
+                lblStatusBar.setText("Error: " + e.getMessage());
+            }
+        });
+
+        btnSimpanFile.setOnAction(event -> {
+            depoUtama.simpanDataKeFile();
+            lblStatusBar.setText("Data armada & masinis berhasil disimpan ke data_depo.dat.");
+        });
+
+        btnRefresh.setOnAction(event -> {
+            tfCari.clear();
+            perbaruiTampilanArmada();
+            lblStatusBar.setText("Daftar armada berhasil dimuat ulang.");
+        });
+
+        btnLogout.setOnAction(event -> {
+            depoUtama.simpanDataKeFile();
+            primaryStage.setTitle("Smart Armada - Login Petugas");
+            primaryStage.setScene(sceneLogin);
+            primaryStage.setResizable(false);
+            primaryStage.setMinWidth(420);
+            primaryStage.setMinHeight(320);
+            primaryStage.setWidth(440);
+            primaryStage.setHeight(310);
+            primaryStage.centerOnScreen();
+        });
+
+        tfCari.setOnKeyReleased(event -> {
+            String kataKunci = tfCari.getText();
+            taDaftarArmada.setText(depoUtama.cariArmadaLiveTeks(kataKunci));
+            lblStatusBar.setText("Filter pencarian aktif: \"" + kataKunci + "\"");
+        });
+
+        btnTambah.setOnMouseEntered(event -> {
+            btnTambah.setStyle("-fx-background-color: #15803d; -fx-text-fill: white; -fx-font-weight: bold;");
+            lblStatusBar.setText("Klik untuk menambahkan armada baru ke depo.");
+        });
+        btnTambah.setOnMouseExited(event ->
+                btnTambah.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;"));
+
+        taDaftarArmada.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                tfCari.clear();
+                perbaruiTampilanArmada();
+                lblStatusBar.setText("Double-click terdeteksi: Daftar armada disegarkan.");
+            }
+        });
+
+        return new Scene(rootDashboard, 880, 560);
+    }
+
+    private void perbaruiTampilanArmada() {
+        taDaftarArmada.setText(depoUtama.getSemuaArmadaTeks());
+        lblStatistik.setText(
+                "Depo: " + depoUtama.getNamaDepo() + "\n"
+                + "Total Armada : " + depoUtama.getJumlahArmada() + "\n"
+                + "Total Masinis: " + depoUtama.getJumlahMasinis()
+        );
+    }
+
+    public static void main(String[] args) {
+        launch(args);
     }
 }

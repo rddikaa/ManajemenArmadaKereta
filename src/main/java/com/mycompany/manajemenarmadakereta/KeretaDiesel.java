@@ -48,4 +48,10 @@ public class KeretaDiesel extends Kereta implements DapatServis {
     public void jadwalkanServisRutin() {
         System.out.println(" -> [Interface Servis] Jadwal servis berkala Kereta Diesel dilakukan setelah 5.000 km perjalanan.");
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Diesel]        Kode: %-8s | Nama: %-12s | Tahun: %d | Bahan Bakar: %d Liter",
+                             this.kodeKereta, this.namaKereta, this.tahunOperasi, this.kapasitasBensinLiter);
+    }
 }

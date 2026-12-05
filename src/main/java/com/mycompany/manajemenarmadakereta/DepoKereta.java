@@ -154,4 +154,46 @@ public class DepoKereta {
             System.out.println("Gagal membuka file log.");
         }
     }
+    
+    public String getNamaDepo() {
+        return this.namaDepo;
+    }
+
+    public int getJumlahMasinis() {
+        return this.dataMasinis.size();
+    }
+
+    public String getSemuaArmadaTeks() {
+        if (daftarArmada.isEmpty()) {
+            return "Belum ada armada kereta yang tersimpan di depo.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < daftarArmada.size(); i++) {
+            sb.append(i + 1).append(". ")
+              .append(daftarArmada.get(i).getInfoTeks())
+              .append("\n");
+        }
+        return sb.toString();
+    }
+
+    public String cariArmadaLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaArmadaTeks();
+        }
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        String key = kataKunci.trim().toLowerCase();
+        for (Kereta k : daftarArmada) {
+            if (k.getKodeKereta().toLowerCase().contains(key) || k.getInfoTeks().toLowerCase().contains(key)) {
+                sb.append(nomor++).append(". ")
+                  .append(k.getInfoTeks())
+                  .append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada armada yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
+    }
+    
 }

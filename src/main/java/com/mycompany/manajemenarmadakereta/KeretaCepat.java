@@ -48,4 +48,11 @@ public class KeretaCepat extends Kereta implements DapatServis {
     public void jadwalkanServisRutin() {
         System.out.println(" -> [Interface Servis] Pengecekan sensor & rel khusus Kereta Cepat dilakukan setiap malam hari.");
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Kereta Cepat]  Kode: %-8s | Nama: %-12s | Tahun: %d | Kecepatan: %d km/jam",
+                             this.kodeKereta, this.namaKereta, this.tahunOperasi, this.kecepatanMaksJam);
+    }
+    
 }

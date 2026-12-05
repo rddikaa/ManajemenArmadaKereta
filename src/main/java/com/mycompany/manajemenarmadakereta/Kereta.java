@@ -48,4 +48,9 @@ public abstract class Kereta implements Serializable {
     }
 
     public abstract void hitungBiayaPerawatan();
+    
+    public String getInfoTeks() {
+        return String.format("Kode: %-10s | Nama: %-15s | Tahun: %d",
+                             this.kodeKereta, this.namaKereta, this.tahunOperasi);
+    }
 }

@@ -52,4 +52,10 @@ public class KeretaListrik extends Kereta implements DapatServis, DapatSubsidi {
     public void hitungSubsidiOperasional() {
         System.out.println(" -> [Interface Subsidi] KRL menerima subsidi PSO dari pemerintah.");
     }
+    
+    @Override
+    public String getInfoTeks() {
+        return String.format("[KRL / Listrik] Kode: %-8s | Nama: %-12s | Tahun: %d | Rangkaian: %d Kereta",
+                             this.kodeKereta, this.namaKereta, this.tahunOperasi, this.jumlahRangkaian);
+    }
 }
