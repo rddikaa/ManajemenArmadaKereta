@@ -195,5 +195,54 @@ public class DepoKereta {
         }
         return sb.toString();
     }
-    
+ 
+    public void setNamaDepo(String namaDepo) {
+        this.namaDepo = namaDepo;
+    }
+
+    public boolean isNipTerdaftar(String nip) {
+        return dataMasinis.containsKey(nip);
+    }
+
+    public ArrayList<Kereta> getDaftarArmada() {
+        return this.daftarArmada;
+    }
+
+    public ArrayList<Masinis> getDaftarMasinis() {
+        return new ArrayList<>(this.dataMasinis.values());
+    }
+
+    public void hapusArmada(int index) {
+        if (index < 0 || index >= daftarArmada.size()) {
+            throw new IndexOutOfBoundsException("Indeks armada tidak valid.");
+        }
+        daftarArmada.remove(index);
+        Kereta.totalKeretaBerhasilDibuat = daftarArmada.size();
+    }
+
+    public Kereta cariKeretaObjek(String kode) throws KeretaTidakDitemukanException {
+        for (Kereta k : daftarArmada) {
+            if (k.getKodeKereta().equalsIgnoreCase(kode.trim())) {
+                return k;
+            }
+        }
+        throw new KeretaTidakDitemukanException(
+                "Armada dengan kode '" + kode + "' tidak terdaftar di sistem.");
+    }
+
+    public String bacaLogPenugasanTeks() {
+        File fileLog = new File("log_penugasan.txt");
+        if (!fileLog.exists()) {
+            return "Belum ada catatan log pada log_penugasan.txt.";
+        }
+        StringBuilder sb = new StringBuilder();
+        try (Scanner mesinBaca = new Scanner(fileLog)) {
+            while (mesinBaca.hasNextLine()) {
+                sb.append(mesinBaca.nextLine()).append("\n");
+            }
+        } catch (FileNotFoundException e) {
+            return "Gagal membaca file log: " + e.getMessage();
+        }
+        return sb.toString();
+    }
 }

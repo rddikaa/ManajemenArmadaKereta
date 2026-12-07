@@ -6,6 +6,7 @@ package com.mycompany.manajemenarmadakereta;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.time.LocalDate;
 
 /**
  *
@@ -15,25 +16,30 @@ import java.io.IOException;
 
 public class PenugasanMasinis {
     public static void prosesTugas(Masinis masinis, Kereta kereta) {
+        prosesTugasGUI(masinis, kereta, LocalDate.now());
+    }
+
+    public static String prosesTugasGUI(Masinis masinis, Kereta kereta, LocalDate tanggalTugas) {
+        StringBuilder struk = new StringBuilder();
+        struk.append("Masinis : ").append(masinis.getNama()).append(" (NIP: ").append(masinis.getNip()).append(")\n");
+        struk.append("Armada  : ").append(kereta.getKodeKereta()).append(" - ").append(kereta.getNamaKereta()).append("\n");
+        struk.append("Tanggal : ").append(tanggalTugas).append("\n");
+        struk.append("Status  : Penugasan berhasil dicatat di sistem pusat.");
+
         System.out.println("\n==================================================");
         System.out.println("          SURAT TUGAS OPERASIONAL MASINIS         ");
         System.out.println("==================================================");
-        System.out.println(" Masinis : " + masinis.getNama() + " (NIP: " + masinis.getNip() + ")");
-        System.out.print(" Armada  : ");
-        kereta.tampilkanInfo();
-        System.out.println();
-        kereta.caraOperasional();
-        System.out.println(" Status  : Penugasan berhasil dicatat di sistem pusat.");
+        System.out.println(struk);
         System.out.println("==================================================");
 
         try (FileWriter pipaTulis = new FileWriter("log_penugasan.txt", true)) {
-            String log = "Masinis: " + masinis.getNama() + " (" + masinis.getNip() + ")"
-                       + " | Kode Kereta: " + kereta.getKodeKereta() + "\n";
+            String log = "[" + tanggalTugas + "] Masinis: " + masinis.getNama()
+                       + " (" + masinis.getNip() + ") | Armada: " + kereta.getKodeKereta() + "\n";
             pipaTulis.write(log);
-            pipaTulis.close();
-            System.out.println("-> [LOG FILE] Riwayat penugasan tersimpan ke log_penugasan.txt.");
         } catch (IOException e) {
-            System.out.println("Peringatan: Gagal menulis log penugasan ke file. " + e.getMessage());
+            struk.append("\n[Peringatan Log] Gagal menulis log_penugasan.txt: ").append(e.getMessage());
         }
+
+        return struk.toString();
     }
 }
